@@ -1,0 +1,38 @@
+# Build output
+target/
+build/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Eclipse / STS
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.sts4-cache/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# VS Code
+.vscode/
+
+# Secrets and local config - never commit API keys
+.env
+.env.*
+application-local.properties
+*.key
+
+# Local backups
+*.zip
+
+# OS / misc
+.DS_Store
+Thumbs.db
+HELP.md
