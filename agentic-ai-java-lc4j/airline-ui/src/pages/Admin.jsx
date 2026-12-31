@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { api, BASE_URL } from "../api.js";
 import { Badge, Notice, Trace, When } from "../components/Ui.jsx";
 
-const GRAFANA_URL = import.meta.env.VITE_GRAFANA_URL || "http://localhost:3000";
+const GRAFANA_URL =
+  import.meta.env.VITE_GRAFANA_URL ||
+  "http://localhost:3000/d/falcon-airlines-ai";
 
 /**
  * Each preset is a short label and the question it actually asks.
