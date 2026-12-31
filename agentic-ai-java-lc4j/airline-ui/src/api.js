@@ -6,7 +6,7 @@
 
 const TOKEN_KEY = "airline.token";
 const USER_KEY = "airline.user";
-const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8083";
+export const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8083";
 
 export function saveSession(token, user) {
   localStorage.setItem(TOKEN_KEY, token);

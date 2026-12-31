@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
-import { api } from '../api.js'
-import { Badge, Notice, Trace, When } from '../components/Ui.jsx'
+import { useEffect, useState } from "react";
+import { api, BASE_URL } from "../api.js";
+import { Badge, Notice, Trace, When } from "../components/Ui.jsx";
+
+const GRAFANA_URL = import.meta.env.VITE_GRAFANA_URL || "http://localhost:3000";
 
 /**
  * Each preset is a short label and the question it actually asks.
@@ -9,11 +11,14 @@ import { Badge, Notice, Trace, When } from '../components/Ui.jsx'
  * which ended mid word with an ellipsis and looked like a rendering fault.
  */
 const QUESTIONS = [
-  { label: 'Revenue', ask: 'What did we make this week and how many bookings was that?' },
-  { label: 'Busiest routes', ask: 'Which routes are busiest this month?' },
-  { label: 'Disruption', ask: 'How many flights are cancelled right now?' },
-  { label: 'Support queue', ask: 'What does the support queue look like?' },
-]
+  {
+    label: "Revenue",
+    ask: "What did we make this week and how many bookings was that?",
+  },
+  { label: "Busiest routes", ask: "Which routes are busiest this month?" },
+  { label: "Disruption", ask: "How many flights are cancelled right now?" },
+  { label: "Support queue", ask: "What does the support queue look like?" },
+];
 
 /**
  * The ops desk. Admin only.
@@ -24,75 +29,83 @@ const QUESTIONS = [
  * happily tell anyone who asked what the airline earned this week.
  */
 export default function Admin() {
-  const [question, setQuestion] = useState(QUESTIONS[0].ask)
-  const [reply, setReply] = useState(null)
-  const [tickets, setTickets] = useState([])
-  const [flight, setFlight] = useState({ flightNumber: '', status: 'CANCELLED', delayMinutes: 180 })
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState('')
+  const [question, setQuestion] = useState(QUESTIONS[0].ask);
+  const [reply, setReply] = useState(null);
+  const [tickets, setTickets] = useState([]);
+  const [flight, setFlight] = useState({
+    flightNumber: "",
+    status: "CANCELLED",
+    delayMinutes: 180,
+  });
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState("");
 
   useEffect(() => {
-    api.adminTickets().then(setTickets).catch((problem) => setError(problem.message))
-  }, [])
+    api
+      .adminTickets()
+      .then(setTickets)
+      .catch((problem) => setError(problem.message));
+  }, []);
 
   async function ask(event) {
-    event.preventDefault()
-    setError('')
-    setBusy('ask')
+    event.preventDefault();
+    setError("");
+    setBusy("ask");
 
     try {
-      setReply(await api.adminAsk(question))
+      setReply(await api.adminAsk(question));
     } catch (problem) {
-      setError(problem.message)
+      setError(problem.message);
     } finally {
-      setBusy('')
+      setBusy("");
     }
   }
 
   async function setStatus(event) {
-    event.preventDefault()
-    setError('')
-    setMessage('')
-    setBusy('status')
+    event.preventDefault();
+    setError("");
+    setMessage("");
+    setBusy("status");
 
     try {
       const updated = await api.setFlightStatus(
         flight.flightNumber,
         flight.status,
-        Number(flight.delayMinutes),
-      )
-      setMessage(`${updated.flightNumber} is now ${updated.status}.`)
+        Number(flight.delayMinutes)
+      );
+      setMessage(`${updated.flightNumber} is now ${updated.status}.`);
     } catch (problem) {
-      setError(problem.message)
+      setError(problem.message);
     } finally {
-      setBusy('')
+      setBusy("");
     }
   }
 
   async function reindex() {
-    setError('')
-    setMessage('')
-    setBusy('reindex')
+    setError("");
+    setMessage("");
+    setBusy("reindex");
 
     try {
-      const result = await api.adminReindex()
-      setMessage(result.message)
+      const result = await api.adminReindex();
+      setMessage(result.message);
     } catch (problem) {
-      setError(problem.message)
+      setError(problem.message);
     } finally {
-      setBusy('')
+      setBusy("");
     }
   }
 
-  const notTriaged = tickets.filter((ticket) => !ticket.aiTriaged).length
+  const notTriaged = tickets.filter((ticket) => !ticket.aiTriaged).length;
 
   return (
     <div className="page">
       <h1 className="page-title">Operations</h1>
       <p className="page-lead">
-        Numbers, disruption and the knowledge index. Every figure below comes from a tool
-        running a real query, so the assistant cannot round or extrapolate.
+        Numbers, disruption and the knowledge index. Every figure below comes
+        from a tool running a real query, so the assistant cannot round or
+        extrapolate.
       </p>
 
       <Notice kind="error">{error}</Notice>
@@ -103,18 +116,24 @@ export default function Admin() {
         <form onSubmit={ask}>
           <div className="field">
             <label>Question</label>
-            <input value={question} onChange={(e) => setQuestion(e.target.value)} required />
+            <input
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              required
+            />
           </div>
 
           <div className="row" style={{ marginTop: 12 }}>
-            <button disabled={busy === 'ask'}>{busy === 'ask' ? 'Asking...' : 'Ask'}</button>
+            <button disabled={busy === "ask"}>
+              {busy === "ask" ? "Asking..." : "Ask"}
+            </button>
             {QUESTIONS.map((preset) => (
               <button
                 type="button"
                 key={preset.label}
                 className="quiet"
                 onClick={() => setQuestion(preset.ask)}
-                disabled={busy !== ''}
+                disabled={busy !== ""}
               >
                 {preset.label}
               </button>
@@ -123,7 +142,9 @@ export default function Admin() {
         </form>
 
         {reply && (
-          <p style={{ whiteSpace: 'pre-wrap', marginBottom: 0, marginTop: 16 }}>{reply.answer}</p>
+          <p style={{ whiteSpace: "pre-wrap", marginBottom: 0, marginTop: 16 }}>
+            {reply.answer}
+          </p>
         )}
       </div>
 
@@ -133,8 +154,9 @@ export default function Admin() {
         <div className="card">
           <h3>Cancel or delay a flight</h3>
           <p className="small muted" style={{ marginTop: 0 }}>
-            This is what gives the disruption agents something real to react to. Cancel a
-            flight here, then open the disruption desk on a booking that was on it.
+            This is what gives the disruption agents something real to react to.
+            Cancel a flight here, then open the disruption desk on a booking
+            that was on it.
           </p>
 
           <form onSubmit={setStatus}>
@@ -143,7 +165,9 @@ export default function Admin() {
                 <label>Flight</label>
                 <input
                   value={flight.flightNumber}
-                  onChange={(e) => setFlight({ ...flight, flightNumber: e.target.value })}
+                  onChange={(e) =>
+                    setFlight({ ...flight, flightNumber: e.target.value })
+                  }
                   placeholder="TL401"
                   required
                 />
@@ -152,27 +176,35 @@ export default function Admin() {
                 <label>Status</label>
                 <select
                   value={flight.status}
-                  onChange={(e) => setFlight({ ...flight, status: e.target.value })}
+                  onChange={(e) =>
+                    setFlight({ ...flight, status: e.target.value })
+                  }
                 >
                   <option value="CANCELLED">Cancelled</option>
                   <option value="DELAYED">Delayed</option>
                   <option value="SCHEDULED">Back to scheduled</option>
                 </select>
               </div>
-              {flight.status === 'DELAYED' && (
+              {flight.status === "DELAYED" && (
                 <div className="field" style={{ maxWidth: 120 }}>
                   <label>Minutes</label>
                   <input
                     type="number"
                     value={flight.delayMinutes}
-                    onChange={(e) => setFlight({ ...flight, delayMinutes: e.target.value })}
+                    onChange={(e) =>
+                      setFlight({ ...flight, delayMinutes: e.target.value })
+                    }
                   />
                 </div>
               )}
             </div>
 
-            <button className="secondary" style={{ marginTop: 12 }} disabled={busy === 'status'}>
-              {busy === 'status' ? 'Updating...' : 'Update status'}
+            <button
+              className="secondary"
+              style={{ marginTop: 12 }}
+              disabled={busy === "status"}
+            >
+              {busy === "status" ? "Updating..." : "Update status"}
             </button>
           </form>
         </div>
@@ -180,12 +212,19 @@ export default function Admin() {
         <div className="card">
           <h3>Knowledge index</h3>
           <p className="small muted" style={{ marginTop: 0 }}>
-            The vectors are a copy of the policy text and do not update themselves. Reindex
-            after editing an article, otherwise the assistant keeps quoting the old wording.
-            This costs embedding calls, which is why it is a button and not automatic.
+            The vectors are a copy of the policy text and do not update
+            themselves. Reindex after editing an article, otherwise the
+            assistant keeps quoting the old wording. This costs embedding calls,
+            which is why it is a button and not automatic.
           </p>
-          <button className="secondary" onClick={reindex} disabled={busy === 'reindex'}>
-            {busy === 'reindex' ? 'Reindexing...' : 'Reindex the knowledge base'}
+          <button
+            className="secondary"
+            onClick={reindex}
+            disabled={busy === "reindex"}
+          >
+            {busy === "reindex"
+              ? "Reindexing..."
+              : "Reindex the knowledge base"}
           </button>
         </div>
       </div>
@@ -195,8 +234,9 @@ export default function Admin() {
 
         {notTriaged > 0 && (
           <Notice kind="warn">
-            {notTriaged} {notTriaged === 1 ? 'ticket was' : 'tickets were'} never classified, so
-            they are sitting at the default category and priority. Worth reading by hand.
+            {notTriaged} {notTriaged === 1 ? "ticket was" : "tickets were"}{" "}
+            never classified, so they are sitting at the default category and
+            priority. Worth reading by hand.
           </Notice>
         )}
 
@@ -225,8 +265,13 @@ export default function Admin() {
                   <td>
                     <Badge status={ticket.priority} />
                   </td>
-                  <td className="muted small">{ticket.aiTriaged ? 'by agent' : 'no'}</td>
-                  <td className="small muted" style={{ whiteSpace: 'normal', maxWidth: 300 }}>
+                  <td className="muted small">
+                    {ticket.aiTriaged ? "by agent" : "no"}
+                  </td>
+                  <td
+                    className="small muted"
+                    style={{ whiteSpace: "normal", maxWidth: 300 }}
+                  >
                     {ticket.triageReason}
                   </td>
                 </tr>
@@ -235,25 +280,31 @@ export default function Admin() {
           </table>
         </div>
 
-        {tickets.length === 0 && <p className="muted small">The queue is empty.</p>}
+        {tickets.length === 0 && (
+          <p className="muted small">The queue is empty.</p>
+        )}
       </div>
 
       <div className="card">
         <h3>Monitoring</h3>
         <p className="small muted" style={{ marginTop: 0 }}>
-          Prometheus scrapes /actuator/prometheus. Grafana is on port 3000 once the monitoring
-          stack is up, and the dashboard shows feature latency, tokens, retrieval quality,
-          agent handoffs and guardrail blocks.
+          Prometheus scrapes /actuator/prometheus. Grafana is on port 3000 once
+          the monitoring stack is up, and the dashboard shows feature latency,
+          tokens, retrieval quality, agent handoffs and guardrail blocks.
         </p>
         <div className="row">
-          <a href="/actuator/prometheus" target="_blank" rel="noreferrer">
+          <a
+            href={`${BASE_URL}/actuator/prometheus`}
+            target="_blank"
+            rel="noreferrer"
+          >
             <button className="quiet">Raw metrics</button>
           </a>
-          <a href="http://localhost:3000" target="_blank" rel="noreferrer">
+          <a href={GRAFANA_URL} target="_blank" rel="noreferrer">
             <button className="quiet">Open Grafana</button>
           </a>
         </div>
       </div>
     </div>
-  )
+  );
 }
