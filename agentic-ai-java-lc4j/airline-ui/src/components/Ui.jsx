@@ -57,6 +57,12 @@ export function Trace({ steps, sources }) {
 
       {hasSteps && (
         <div className="trace">
+          <div className="trace-step trace-header">
+            <span className="name">Agent / Tool</span>
+            <span className="where">Ran on</span>
+            <span className="detail">Detail</span>
+          </div>
+
           {steps.map((step, index) => (
             <div className="trace-step" key={index}>
               <span className="name">{step.kind === 'agent' ? 'agent' : 'tool'} {step.name}</span>

@@ -38,19 +38,19 @@ export default function DestinationHero({ origin = 'BOM', onPick }) {
       if (live) setWakingUp(true)
     }, 2500)
 
-    // api
-    //   .destinations(origin)
-    //   .then((rows) => {
-    //     if (!live) return
-    //     setDestinations(rows.slice(0, MAX_SLIDES))
-    //   })
-    //   .catch(() => {
-    //     // The banner is decoration. The search box below it is the real page, so a failure
-    //     // here must not stop anyone booking a flight.
-    //   })
-    //   .finally(() => {
-    //     clearTimeout(slowTimer)
-    //   })
+    api
+      .destinations(origin)
+      .then((rows) => {
+        if (!live) return
+        setDestinations(rows.slice(0, MAX_SLIDES))
+      })
+      .catch(() => {
+        // The banner is decoration. The search box below it is the real page, so a failure
+        // here must not stop anyone booking a flight.
+      })
+      .finally(() => {
+        clearTimeout(slowTimer)
+      })
 
     return () => {
       live = false

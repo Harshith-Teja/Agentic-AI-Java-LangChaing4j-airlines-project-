@@ -44,7 +44,7 @@ export default function TripPlanner() {
     <div className="page">
       <h1 className="page-title">Trip planner</h1>
       <p className="page-lead">
-        Destination guides come from retrieval, the weather from the ops server over MCP, and
+        Destination guides come from retrieval (RAG), the weather from the ops server over MCP, and
         the flights from the database. The itinerary is written from all three.
       </p>
 
