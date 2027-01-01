@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const CITIES = ['Mumbai', 'Delhi', 'Goa', 'Bengaluru', 'Chennai', 'Kolkata', 'Srinagar', 'Hyderabad']
 
@@ -16,6 +16,8 @@ const CITIES = ['Mumbai', 'Delhi', 'Goa', 'Bengaluru', 'Chennai', 'Kolkata', 'Sr
  */
 export default function SearchWidget({ onSearch, onAsk, busy, initial }) {
   const [tab, setTab] = useState('form')
+  const [highlighted, setHighlighted] = useState(false)
+  const destRef = useRef(null)
 
   const [form, setForm] = useState({
     origin: initial?.origin || 'Mumbai',
@@ -26,6 +28,16 @@ export default function SearchWidget({ onSearch, onAsk, busy, initial }) {
   })
 
   const [sentence, setSentence] = useState('cheapest morning flight to Goa in three days')
+
+  useEffect(() => {
+    if (!initial) return
+  
+    destRef.current?.focus({ preventScroll: true })
+    setHighlighted(true)
+  
+    const timer = setTimeout(() => setHighlighted(false), 900)
+    return () => clearTimeout(timer)
+  }, [initial])
 
   function set(field, value) {
     setForm((previous) => ({ ...previous, [field]: value }))
@@ -92,6 +104,8 @@ export default function SearchWidget({ onSearch, onAsk, busy, initial }) {
             <label className="search-field">
               <span>To</span>
               <input
+                ref={destRef}
+                className={highlighted ? 'input-highlight' : ''}
                 list="city-list"
                 value={form.destination}
                 onChange={(e) => set('destination', e.target.value)}

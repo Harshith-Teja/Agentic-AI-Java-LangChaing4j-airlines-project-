@@ -117,7 +117,7 @@ export default function Home({ user }) {
 
   /** Clicking a destination fills the search panel in rather than searching behind their back. */
   function pickDestination(destination) {
-    setSeed({ origin: 'Mumbai', destination: destination.city, date: isoDaysFromNow(3) })
+    setSeed({ origin: 'Mumbai', destination: destination.city, date: isoDaysFromNow(3), pickedAt: Date.now() })
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -145,7 +145,7 @@ export default function Home({ user }) {
           {/* Keyed on the seed so picking a destination remounts the widget with the new
               cities in it. Simpler than syncing parent state into child state. */}
           <SearchWidget
-            key={seed ? `${seed.origin}-${seed.destination}` : 'default'}
+            key={seed ? `${seed.origin}-${seed.destination}-${seed.pickedAt}` : 'default'}
             initial={seed}
             onSearch={search}
             onAsk={ask}
