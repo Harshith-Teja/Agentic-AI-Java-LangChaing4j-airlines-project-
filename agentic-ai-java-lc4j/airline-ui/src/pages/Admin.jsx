@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, BASE_URL } from "../api.js";
 import { Badge, Notice, Trace, When } from "../components/Ui.jsx";
 
@@ -42,6 +42,16 @@ export default function Admin() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
+  const [highlighted, setHighlighted] = useState(false);
+  const inputRef = useRef(null);
+  const highlightTimer = useRef(null);
+  const noticeRef = useRef(null)
+
+  useEffect(() => {
+    if (!message && !error) return
+
+    noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [message, error])
 
   useEffect(() => {
     api
@@ -50,13 +60,26 @@ export default function Admin() {
       .catch((problem) => setError(problem.message));
   }, []);
 
+  function pickPreset(text) {
+    setQuestion(text)
+    inputRef.current?.focus()
+  
+    setHighlighted(false)
+    clearTimeout(highlightTimer.current)
+    requestAnimationFrame(() => {
+      setHighlighted(true)
+      highlightTimer.current = setTimeout(() => setHighlighted(false), 900)
+    })
+  }
+
   async function ask(event) {
     event.preventDefault();
     setError("");
     setBusy("ask");
 
     try {
-      setReply(await api.adminAsk(question));
+      const result = await api.adminAsk(question)
+    setReply({ ...result, arrivedAt: Date.now() })
     } catch (problem) {
       setError(problem.message);
     } finally {
@@ -110,8 +133,10 @@ export default function Admin() {
         extrapolate.
       </p>
 
-      <Notice kind="error">{error}</Notice>
-      <Notice>{message}</Notice>
+      <div ref={noticeRef} role="status" aria-live="polite">
+        <Notice kind="error">{error}</Notice>
+        <Notice kind="good">{message}</Notice>
+      </div>
 
       <div className="card">
         <h3>Ask about the airline</h3>
@@ -119,6 +144,8 @@ export default function Admin() {
           <div className="field">
             <label>Question</label>
             <input
+              ref={inputRef}
+              className={highlighted ? 'input-highlight' : ''}
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               required
@@ -134,7 +161,7 @@ export default function Admin() {
                 type="button"
                 key={preset.label}
                 className="quiet"
-                onClick={() => setQuestion(preset.ask)}
+                onClick={() => pickPreset(preset.ask)}
                 disabled={busy !== ""}
               >
                 {preset.label}
@@ -144,9 +171,10 @@ export default function Admin() {
         </form>
 
         {reply && (
-          <p style={{ whiteSpace: "pre-wrap", marginBottom: 0, marginTop: 16 }}>
-            {reply.answer}
-          </p>
+          <div className="admin-reply" key={reply.arrivedAt} role="status" aria-live="polite">
+            <div className="admin-reply-head">Answer</div>
+            <p>{reply.answer}</p>
+          </div>
         )}
       </div>
 
