@@ -26,24 +26,35 @@ export default function DestinationHero({ origin = 'BOM', onPick }) {
   const [destinations, setDestinations] = useState([])
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [wakingUp, setWakingUp] = useState(false)
   const timer = useRef(null)
 
   useEffect(() => {
     let live = true
+    setWakingUp(false) 
 
-    api
-      .destinations(origin)
-      .then((rows) => {
-        if (!live) return
-        setDestinations(rows.slice(0, MAX_SLIDES))
-      })
-      .catch(() => {
-        // The banner is decoration. The search box below it is the real page, so a failure
-        // here must not stop anyone booking a flight.
-      })
+    // Only show the cold-start notice if the request takes longer than 2.5s
+    const slowTimer = setTimeout(() => {
+      if (live) setWakingUp(true)
+    }, 2500)
+
+    // api
+    //   .destinations(origin)
+    //   .then((rows) => {
+    //     if (!live) return
+    //     setDestinations(rows.slice(0, MAX_SLIDES))
+    //   })
+    //   .catch(() => {
+    //     // The banner is decoration. The search box below it is the real page, so a failure
+    //     // here must not stop anyone booking a flight.
+    //   })
+    //   .finally(() => {
+    //     clearTimeout(slowTimer)
+    //   })
 
     return () => {
       live = false
+      clearTimeout(slowTimer)
     }
   }, [origin])
 
@@ -72,6 +83,16 @@ export default function DestinationHero({ origin = 'BOM', onPick }) {
             arrive. Without it a backend that is down leaves a still, empty banner that
             reads as a broken page rather than a waiting one. */}
         <HeroPlane />
+
+        {wakingUp && (
+        <div className="hero-wakeup" role="status" aria-live="polite">
+          <span className="hero-wakeup-dot" aria-hidden="true" />
+          <span>
+            Waking up the server. Because this app uses a free hosting tier, it might take 30-50
+          seconds to spin up after inactivity. Hang tight!
+          </span>
+        </div>
+      )}
       </section>
     )
   }
