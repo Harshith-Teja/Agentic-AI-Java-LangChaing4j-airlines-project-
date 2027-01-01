@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api.js'
-import { Notice, Trace } from '../components/Ui.jsx'
+import { MarkdownText, Notice, Trace } from '../components/Ui.jsx'
 
 /**
  * Three agents in a fixed order: research, then flights, then the itinerary.
@@ -99,20 +99,20 @@ export default function TripPlanner() {
           <div className="grid">
             <div className="card">
               <h3>About {plan.destination}</h3>
-              <p className="small" style={{ whiteSpace: 'pre-wrap', marginBottom: 0 }}>
+              <MarkdownText className="small">
                 {plan.summary}
-              </p>
+              </MarkdownText>
             </div>
 
             <div className="card">
               <h3>Getting there</h3>
-              <p className="small" style={{ whiteSpace: 'pre-wrap', marginBottom: 0 }}>
+              <MarkdownText className="small">
                 {plan.flightAdvice || <span className="muted">No flight advice returned.</span>}
-              </p>
+              </MarkdownText>
             </div>
           </div>
 
-          {plan.weatherNote && <Notice>{plan.weatherNote}</Notice>}
+          {plan.weatherNote && <Notice><MarkdownText>{plan.weatherNote}</MarkdownText></Notice>}
 
           <div className="card">
             <h3>Your itinerary</h3>

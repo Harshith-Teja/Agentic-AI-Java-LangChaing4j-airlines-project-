@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
-import { Badge, Notice, Trace, When } from '../components/Ui.jsx'
+import { Badge, MarkdownText, Notice, Trace, When } from '../components/Ui.jsx'
 
 /**
  * The disruption desk, and the page to demonstrate first.
@@ -125,7 +125,7 @@ export default function Disruption() {
         <>
           <div className="card">
             <h3>Message for you</h3>
-            <p style={{ whiteSpace: 'pre-wrap', marginBottom: 0 }}>{outcome.messageToPassenger}</p>
+            <MarkdownText>{outcome.messageToPassenger}</MarkdownText>
 
             {suggestedFlight && (
               <div className="row" style={{ marginTop: 16 }}>
@@ -142,31 +142,31 @@ export default function Disruption() {
           <div className="grid">
             <div className="card">
               <h3>What the situation agent found</h3>
-              <p className="small" style={{ whiteSpace: 'pre-wrap', marginBottom: 0 }}>
+              <MarkdownText className="small" >
                 {outcome.situation || <span className="muted">Not consulted.</span>}
-              </p>
+              </MarkdownText>
             </div>
 
             <div className="card">
               <h3>What the rebooking agent said</h3>
-              <p className="small" style={{ whiteSpace: 'pre-wrap', marginBottom: 0 }}>
+              <MarkdownText className="small" >
                 {outcome.rebookingAdvice || (
                   <span className="muted">
                     Not consulted. The supervisor decided there was nothing to rebook.
                   </span>
                 )}
-              </p>
+              </MarkdownText>
             </div>
 
             <div className="card">
               <h3>What the compensation agent decided</h3>
-              <p className="small" style={{ whiteSpace: 'pre-wrap', marginBottom: 0 }}>
+              <MarkdownText>
                 {outcome.compensationAdvice || (
                   <span className="muted">
                     Not consulted. Nothing is owed on a flight that is operating normally.
                   </span>
                 )}
-              </p>
+              </MarkdownText>
             </div>
           </div>
 

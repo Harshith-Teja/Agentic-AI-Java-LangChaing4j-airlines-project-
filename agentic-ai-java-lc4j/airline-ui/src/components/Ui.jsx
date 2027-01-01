@@ -1,5 +1,15 @@
 // The small pieces every page needs. Kept in one file because none of them is big enough
 // to be worth its own, and having them together makes the visual language obvious.
+import ReactMarkdown from 'react-markdown'
+
+export function MarkdownText({ children, className = '' }) {
+  if (!children) return null
+  return (
+    <div className={`md-content ${className}`.trim()}>
+      <ReactMarkdown>{children}</ReactMarkdown>
+    </div>
+  )
+}
 
 export function Notice({ kind = 'info', children }) {
   if (!children) return null
@@ -67,7 +77,7 @@ export function Trace({ steps, sources }) {
             <div className="trace-step" key={index}>
               <span className="name">{step.kind === 'agent' ? 'agent' : 'tool'} {step.name}</span>
               <span className="where">{step.ranOn}</span>
-              <span className="detail">{step.detail}</span>
+              <span className="detail"><MarkdownText>{step.detail}</MarkdownText></span>
             </div>
           ))}
         </div>

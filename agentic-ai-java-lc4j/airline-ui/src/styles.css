@@ -1407,7 +1407,7 @@ tr.row-new td {
 
 .trace-step .detail {
   color: #b9c6d2;
-  white-space: pre-wrap;
+  /* white-space: pre-wrap; */
 }
 
 /* ---------- chat ---------- */
@@ -2047,4 +2047,31 @@ input.input-highlight {
     background-color: #f3f8fe;
     box-shadow: 0 0 0 0 rgba(11, 92, 171, 0);
   }
+}
+
+/* markdown styles to display llm output */
+.md-content > :first-child {
+  margin-top: 0;
+}
+
+.md-content > :last-child {
+  margin-bottom: 0;
+}
+
+.md-content p {
+  margin: 0 0 8px;
+}
+
+.md-content ul,
+.md-content ol {
+  margin: 6px 0 8px;
+  padding-left: 20px;
+}
+
+.md-content li {
+  margin-bottom: 4px;
+}
+
+.md-content strong {
+  font-weight: 700;
 }
