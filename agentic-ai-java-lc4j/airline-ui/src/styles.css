@@ -1958,3 +1958,20 @@ tr.row-new td {
   letter-spacing: 0.05em;
   color: var(--muted, #64748b);
 }
+
+/*animation on input's border when a suggestion is clicked on input */
+.chat-form input.input-highlight {
+  animation: input-flash 900ms ease-out;
+}
+
+@keyframes input-flash {
+  0% {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px rgba(11, 92, 171, 0.28);
+    background-color: #eef6ff;
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(11, 92, 171, 0);
+    background-color: #fff;
+  }
+}

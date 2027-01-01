@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import useAssistantChat from '../useAssistantChat.js'
 import { Notice, Trace } from '../components/Ui.jsx'
 
@@ -21,11 +21,30 @@ const SUGGESTIONS = [
  */
 export default function Assistant() {
   const [streaming, setStreaming] = useState(true)
+  const [highlighted, setHighlighted] = useState(false)
+  const inputRef = useRef(null)
+  const highlightTimer = useRef(null)
 
   // Shared with the floating widget. Only the surroundings differ: this page adds the
   // streaming switch, the trace and the token count.
   const { messages, question, setQuestion, busy, error, lastReply, logRef, send } =
     useAssistantChat()
+
+  function pickSuggestion(suggestion) {
+    setQuestion(suggestion)
+
+    // Scroll into view (helpful on smaller screens) and focus the input
+    inputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    inputRef.current?.focus()
+
+    // Restart the highlight pulse even if the user clicks two suggestions back-to-back
+    setHighlighted(false)
+    clearTimeout(highlightTimer.current)
+    requestAnimationFrame(() => {
+      setHighlighted(true)
+      highlightTimer.current = setTimeout(() => setHighlighted(false), 900)
+    })
+  }
 
   return (
     <div className="page">
@@ -44,6 +63,10 @@ export default function Assistant() {
               {message.text || (busy && index === messages.length - 1 ? 'Thinking...' : '')}
             </div>
           ))}
+
+          {busy && messages[messages.length - 1]?.who === 'me' && (
+              <div className="bubble bot">Thinking...</div>
+            )}
         </div>
 
         <form
@@ -54,6 +77,8 @@ export default function Assistant() {
           }}
         >
           <input
+            ref={inputRef}
+            className={highlighted ? 'input-highlight' : ''}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask about baggage, your bookings, refunds..."
@@ -70,7 +95,7 @@ export default function Assistant() {
             <button
               key={suggestion}
               className="quiet"
-              onClick={() => setQuestion(suggestion)}
+              onClick={() => pickSuggestion(suggestion)}
               disabled={busy}
             >
               {suggestion}

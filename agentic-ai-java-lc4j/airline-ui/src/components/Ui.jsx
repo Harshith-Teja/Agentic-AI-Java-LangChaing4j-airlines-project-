@@ -77,7 +77,7 @@ export function Trace({ steps, sources }) {
 
       {hasSources && (
         <p className="muted small" style={{ marginBottom: 0, marginTop: 12 }}>
-          Based on: {sources.join(', ')}
+          Based on: {sources.join(', ')} documents
         </p>
       )}
     </div>
