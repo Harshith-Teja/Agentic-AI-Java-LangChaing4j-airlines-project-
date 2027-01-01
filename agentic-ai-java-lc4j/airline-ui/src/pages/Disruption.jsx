@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api } from '../api.js'
 import { Badge, MarkdownText, Notice, Trace, When } from '../components/Ui.jsx'
 
@@ -21,6 +21,7 @@ export default function Disruption() {
   const [message, setMessage] = useState('')
   const [busyPnr, setBusyPnr] = useState('')
   const [moving, setMoving] = useState(false)
+  const noticeRef = useRef(null)
 
   useEffect(() => {
     api.myBookings().then(setBookings).catch((problem) => setError(problem.message))
@@ -74,8 +75,10 @@ export default function Disruption() {
         one reads what the last one found.
       </p>
 
-      <Notice kind="error">{error}</Notice>
-      <Notice>{message}</Notice>
+      <div ref={noticeRef} role="status" aria-live="polite">
+        <Notice kind="error">{error}</Notice>
+        <Notice kind="good">{message}</Notice>
+      </div>
 
       <div className="card">
         <h3>Your bookings</h3>
