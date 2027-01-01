@@ -68,7 +68,8 @@ export default function MyTrips() {
   }
 
   const disrupted = bookings.filter(
-    (booking) => booking.flightStatus === 'CANCELLED' || booking.flightStatus === 'DELAYED',
+    (booking) =>
+      booking.bookingStatus === 'CONFIRMED' && (booking.flightStatus === 'CANCELLED' || booking.flightStatus === 'DELAYED')
   )
 
   return (
