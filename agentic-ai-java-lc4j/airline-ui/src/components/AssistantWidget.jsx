@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import useAssistantChat from '../useAssistantChat.js'
 import RobotMark from './RobotMark.jsx'
@@ -27,6 +27,9 @@ export default function AssistantWidget({ user }) {
   const { messages, question, setQuestion, busy, error, logRef, send } = useAssistantChat()
   const location = useLocation()
   const navigate = useNavigate()
+  const [highlighted, setHighlighted] = useState(false)
+  const inputRef = useRef(null)
+  const highlightTimer = useRef(null)
 
   // Escape closes it. Cheap to add and the first thing anyone tries.
   useEffect(() => {
@@ -41,6 +44,19 @@ export default function AssistantWidget({ user }) {
 
   if (!user || location.pathname === '/assistant') {
     return null
+  }
+
+  function pickSuggestion(suggestion) {
+    setQuestion(suggestion)
+    inputRef.current?.focus()
+
+    // Restart the highlight pulse even if the user clicks two suggestions back-to-back
+    setHighlighted(false)
+    clearTimeout(highlightTimer.current)
+    requestAnimationFrame(() => {
+      setHighlighted(true)
+      highlightTimer.current = setTimeout(() => setHighlighted(false), 900)
+    })
   }
 
   return (
@@ -82,7 +98,7 @@ export default function AssistantWidget({ user }) {
           {messages.length === 1 && (
             <div className="widget-quick">
               {QUICK.map((text) => (
-                <button key={text} onClick={() => setQuestion(text)} disabled={busy}>
+                <button key={text} onClick={() => pickSuggestion(text)} disabled={busy}>
                   {text}
                 </button>
               ))}
@@ -99,9 +115,11 @@ export default function AssistantWidget({ user }) {
             }}
           >
             <input
+              ref={inputRef}
+              className={highlighted ? 'input-highlight' : ''}
               value={question}
-              onChange={(event) => setQuestion(event.target.value)}
-              placeholder="Ask about your trip..."
+              onChange={(e) => setQuestion(e.target.value)}
+              placeholder="Ask a question..."
               disabled={busy}
               autoFocus
             />

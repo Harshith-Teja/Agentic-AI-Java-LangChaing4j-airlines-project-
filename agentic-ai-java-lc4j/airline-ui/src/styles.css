@@ -1975,3 +1975,7 @@ tr.row-new td {
     background-color: #fff;
   }
 }
+
+input.input-highlight {
+  animation: input-flash 900ms ease-out;
+}
