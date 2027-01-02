@@ -149,6 +149,8 @@ public class AgentConfig {
                             the passenger message agent write the reply.
                           - If it is delayed, consult compensation. Consult rebooking as well
                             only when the delay is over two hours.
+                          - If BookingStatus is REBOOKED, inform the passenger that this booking was already
+                            rebooked to <RebookedTo PNR> and stop. Do not consult the rebooking or compensation agents.
 
                         Never invent a flight number, a fare or a refund amount. Only repeat
                         figures a sub agent reported.

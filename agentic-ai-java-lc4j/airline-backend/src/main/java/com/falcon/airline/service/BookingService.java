@@ -184,6 +184,15 @@ public class BookingService {
         Booking original = bookings.findByPnrAndPassengerEmail(normalisePnr(pnr), email)
                 .orElseThrow(() -> new IllegalArgumentException("No booking " + pnr));
 
+        if (original.getStatus() == BookingStatus.REBOOKED || original.getRebookedToPnr() != null) {
+            throw new IllegalStateException(
+                    "Booking " + original.getPnr() + " has already been rebooked to " + original.getRebookedToPnr());
+        }
+        if (original.getStatus() != BookingStatus.CONFIRMED) {
+            throw new IllegalStateException(
+                    "Booking " + original.getPnr() + " cannot be rebooked because its status is " + original.getStatus());
+        }
+
         Flight target = flights.findByFlightNumber(normalise(newFlightNumber))
                 .orElseThrow(() -> new IllegalArgumentException("No flight " + newFlightNumber));
 
