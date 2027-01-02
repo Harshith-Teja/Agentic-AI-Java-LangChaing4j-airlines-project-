@@ -24,6 +24,12 @@ export default function Disruption() {
   const noticeRef = useRef(null)
 
   useEffect(() => {
+    if (!message && !error) return
+
+    noticeRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [message, error])
+  
+  useEffect(() => {
     api.myBookings().then(setBookings).catch((problem) => setError(problem.message))
   }, [])
 
